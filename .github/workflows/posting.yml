@@ -1,0 +1,40 @@
+name: Posting Instagram terjadwal
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+    inputs:
+      cek:
+        description: "Hanya cek koneksi token (tidak posting)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: posting-ig
+  cancel-in-progress: false
+
+jobs:
+  posting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Posting reel yang sudah jatuh tempo
+        env:
+          IG_TOKEN: ${{ secrets.IG_TOKEN }}
+          CEK: ${{ inputs.cek && '1' || '0' }}
+        run: python3 posting.py
+      - name: Simpan status ke jadwal.json
+        if: always()
+        run: |
+          if ! git diff --quiet jadwal.json; then
+            git config user.name "temani-bot"
+            git config user.email "temani-bot@users.noreply.github.com"
+            git add jadwal.json
+            git commit -m "Update status jadwal posting"
+            git push
+          fi
