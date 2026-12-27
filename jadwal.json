@@ -14,7 +14,9 @@
     "video": "video/spreadsheet.mp4",
     "waktu": "2026-12-27T10:00:00+08:00",
     "caption": "1 penjualan, diketik 2 kali. Siang di kasir, malam di spreadsheet. 😩\n\nKalau sehari ada 100 transaksi, berarti 100 baris yang kamu salin ulang setiap malam. Salah ketik satu angka, laporan sebulan ikut meleset.\n\nDi Admin Kasir Temani Usahamu Merintis, kamu cukup input sekali di kasir. Datanya langsung masuk ke Google Sheet milikmu sendiri:\n1. TRANSAKSI lengkap dengan nomor nota & nama kasir\n2. STOK bahan yang terpakai\n3. KAS masuk & keluar\n4. Rekap UNTUNG per bulan\n\nMalammu dipakai istirahat, bukan menyalin angka.\n\nBiasanya kamu rekap penjualan jam berapa? Jawab di komentar 👇\n\nRp49 ribu sekali bayar, promo untuk 50 usaha pertama + bonus Zoom & grup WA.\nLink di bio (lynk.id/temanirintis), atau DM \"KASIR\".",
-    "status": "menunggu"
+    "status": "menunggu",
+    "percobaan": 1,
+    "error_terakhir": "HTTP 400 https://rupload.facebook.com/ig-api-upload/v23.0/18109774709112599: {\"debug_info\":{\"retriable\":false,\"type\":\"ProcessingFailedError\",\"message\":\"Request processing failed\"}}"
   },
   {
     "id": "custom",
