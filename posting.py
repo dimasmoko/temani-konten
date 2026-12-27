@@ -42,20 +42,10 @@ def ig_user_id():
     return d["instagram_business_account"]["id"]
 
 
-def unggah(ig, item):
-    path = item["video"]
-    size = os.path.getsize(path)
-    c = req("POST", f"{API}/{ig}/media", data={
-        "media_type": "REELS", "upload_type": "resumable",
-        "caption": item["caption"], "share_to_feed": "true"})
-    cid = c["id"]
-    print("Wadah dibuat:", cid)
-    with open(path, "rb") as f:
-        data = f.read()
-    req("POST", f"https://rupload.facebook.com/ig-api-upload/v23.0/{cid}", body=data,
-        headers={"Authorization": "OAuth " + TOKEN, "offset": "0", "file_size": str(size),
-                 "Content-Type": "application/octet-stream"})
-    print("Video terunggah:", size, "byte")
+RAW = os.environ.get("RAW_BASE", "https://raw.githubusercontent.com/dimasmoko/temani-konten/main/")
+
+
+def tunggu_dan_terbitkan(ig, cid):
     for _ in range(60):
         s = req("GET", f"{API}/{cid}?fields=status_code,status")
         st = s.get("status_code")
@@ -71,6 +61,41 @@ def unggah(ig, item):
     mid = p["id"]
     link = req("GET", f"{API}/{mid}?fields=permalink").get("permalink", "")
     return mid, link
+
+
+def unggah_url(ig, item):
+    url = RAW + item["video"]
+    print("Cadangan: unggah lewat link", url)
+    c = req("POST", f"{API}/{ig}/media", data={
+        "media_type": "REELS", "video_url": url,
+        "caption": item["caption"], "share_to_feed": "true"})
+    print("Wadah dibuat:", c["id"])
+    return tunggu_dan_terbitkan(ig, c["id"])
+
+
+def unggah(ig, item):
+    try:
+        return unggah_file(ig, item)
+    except Exception as e:
+        print("Unggah langsung gagal:", e)
+        return unggah_url(ig, item)
+
+
+def unggah_file(ig, item):
+    path = item["video"]
+    size = os.path.getsize(path)
+    c = req("POST", f"{API}/{ig}/media", data={
+        "media_type": "REELS", "upload_type": "resumable",
+        "caption": item["caption"], "share_to_feed": "true"})
+    cid = c["id"]
+    print("Wadah dibuat:", cid)
+    with open(path, "rb") as f:
+        data = f.read()
+    req("POST", f"https://rupload.facebook.com/ig-api-upload/v23.0/{cid}", body=data,
+        headers={"Authorization": "OAuth " + TOKEN, "offset": "0", "file_size": str(size),
+                 "Content-Type": "application/octet-stream"})
+    print("Video terunggah:", size, "byte")
+    return tunggu_dan_terbitkan(ig, cid)
 
 
 def main():
