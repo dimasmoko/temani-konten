@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main  # selalu baca status terbaru, supaya reel yang sama tidak terposting dua kali
       - name: Posting reel yang sudah jatuh tempo
         env:
           IG_TOKEN: ${{ secrets.IG_TOKEN }}
