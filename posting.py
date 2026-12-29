@@ -63,12 +63,17 @@ def tunggu_dan_terbitkan(ig, cid):
     return mid, link
 
 
+def sampul(item):
+    """Gambar sampul reel: milidetik di video (opsional, isi "sampul_ms" di jadwal.json)."""
+    return {"thumb_offset": str(int(item["sampul_ms"]))} if item.get("sampul_ms") else {}
+
+
 def unggah_url(ig, item):
     url = RAW + item["video"]
     print("Cadangan: unggah lewat link", url)
     c = req("POST", f"{API}/{ig}/media", data={
         "media_type": "REELS", "video_url": url,
-        "caption": item["caption"], "share_to_feed": "true"})
+        "caption": item["caption"], "share_to_feed": "true", **sampul(item)})
     print("Wadah dibuat:", c["id"])
     return tunggu_dan_terbitkan(ig, c["id"])
 
@@ -86,7 +91,7 @@ def unggah_file(ig, item):
     size = os.path.getsize(path)
     c = req("POST", f"{API}/{ig}/media", data={
         "media_type": "REELS", "upload_type": "resumable",
-        "caption": item["caption"], "share_to_feed": "true"})
+        "caption": item["caption"], "share_to_feed": "true", **sampul(item)})
     cid = c["id"]
     print("Wadah dibuat:", cid)
     with open(path, "rb") as f:
