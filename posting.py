@@ -57,9 +57,19 @@ def tunggu_dan_terbitkan(ig, cid):
         time.sleep(10)
     else:
         raise RuntimeError("Proses video terlalu lama")
-    p = req("POST", f"{API}/{ig}/media_publish", data={"creation_id": cid})
-    mid = p["id"]
-    link = req("GET", f"{API}/{mid}?fields=permalink").get("permalink", "")
+    try:
+        mid = req("POST", f"{API}/{ig}/media_publish", data={"creation_id": cid})["id"]
+    except Exception:
+        # Jawaban galat belum tentu gagal. Kalau wadahnya sudah PUBLISHED, jangan dianggap gagal,
+        # supaya reel yang sama tidak terposting dua kali.
+        if req("GET", f"{API}/{cid}?fields=status_code").get("status_code") != "PUBLISHED":
+            raise
+        mid = req("GET", f"{API}/{ig}/media?fields=id&limit=1")["data"][0]["id"]
+    try:
+        link = req("GET", f"{API}/{mid}?fields=permalink").get("permalink", "")
+    except Exception as e:  # sudah tayang, hanya link-nya yang belum terbaca
+        print("Link belum terbaca:", e)
+        link = ""
     return mid, link
 
 
@@ -69,8 +79,8 @@ def sampul(item):
 
 
 def unggah_url(ig, item):
-    url = RAW + item["video"]
-    print("Cadangan: unggah lewat link", url)
+    url = item.get("link_video") or RAW + item["video"]
+    print("Unggah lewat link", url)
     c = req("POST", f"{API}/{ig}/media", data={
         "media_type": "REELS", "video_url": url,
         "caption": item["caption"], "share_to_feed": "true", **sampul(item)})
@@ -79,6 +89,8 @@ def unggah_url(ig, item):
 
 
 def unggah(ig, item):
+    if item.get("link_video"):  # video tidak disimpan di repo ini, hanya dititipkan sebentar
+        return unggah_url(ig, item)
     try:
         return unggah_file(ig, item)
     except Exception as e:
